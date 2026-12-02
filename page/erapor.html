@@ -1,362 +1,279 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light" class="theme-educore">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="description" content="e-Rapor Merdeka SMAPTA - Sistem rapor digital untuk memantau perkembangan akademik siswa" />
-  <meta name="keywords" content="e-rapor, rapor digital, SMAPTA, nilai akademik, laporan pendidikan" />
-  <meta name="author" content="SMAPTA" />
-  <meta name="theme-color" content="#3f51b5" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">
+  <meta name="theme-color" content="#f8fafc">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Portal resmi layanan digital SMA PGRI Takokak berbasis DB EduCore.">
+
+  <!-- URL Web App Google Apps Script (/exec) -->
+  <meta name="exec-url" content="https://script.google.com/macros/s/AKfycbxCad_nOuNZz2FBmkPbhCQBzbDP7FcDiH7GMjltGWfcFj3fwFJ5pr-hycMwAhjm8QjjfA/exec">
+
+  <title>eRapor - SMA PGRI Takokak | DB EduCore</title>
+
+  <style>
+    [hidden] { display: none !important; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+  </style>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
-  
-  <!-- Open Graph Meta Tags -->
-  <meta property="og:title" content="e-Rapor Merdeka SMAPTA" />
-  <meta property="og:description" content="Sistem rapor digital untuk memantau perkembangan akademik siswa" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://smapgritakokak.sch.id" />
-  <meta property="og:image" content="https://smapgritakokak.sch.id/spmb/assets/img/icons/icon-192x192.png" />
-  
-  <!-- Twitter Card Meta Tags -->
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="e-Rapor Merdeka SMAPTA" />
-  <meta name="twitter:description" content="Sistem rapor digital untuk memantau perkembangan akademik siswa" />
-  <meta name="twitter:image" content="https://smapgritakokak.sch.id/spmb/assets/img/icons/icon-192x192.png" />
-  
-  <title>e-Rapor Merdeka - Sistem Rapor Digital</title>
-  <link rel="icon" href="https://smapgritakokak.sch.id/spmb/assets/img/icons/icon-96x96.png" type="image/x-icon">
-  <link rel="apple-touch-icon" href="https://smapgritakokak.sch.id/spmb/assets/img/icons/icon-192x192.png">
-  
-  <style>
-    /* CSS Reset */
-    *, *::before, *::after {
-      box-sizing: border-box;
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230369a1'/%3E%3Cstop offset='100%25' stop-color='%230c4a6e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M12 26 32 15l20 11-20 11L12 26Zm7 8v11c7 5 19 5 26 0V34l-13 7-13-7Z' fill='white'/%3E%3C/svg%3E">
+
+  <!-- Deteksi Tema Pre-Paint (Anti-FOUC) -->
+  <script>
+    (() => {
+      'use strict';
+      try {
+        const saved = localStorage.getItem('school-portal-theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = saved || (prefersDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#090d16' : '#f8fafc');
+      } catch (_) {}
+    })();
+  </script>
+
+  <!-- Tailwind CSS v3.4.17 CDN & Konfigurasi Ringkas DB EduCore -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: ['selector', 'html[data-theme="dark"]'],
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              DEFAULT: 'rgb(var(--primary-rgb) / <alpha-value>)',
+              dark: 'rgb(var(--primary-dark-rgb) / <alpha-value>)'
+            },
+            success: '#10b981',
+            surface: 'var(--bg-page)',
+            card: 'var(--bg-card)',
+            line: 'var(--border-color)',
+            ink: { DEFAULT: 'var(--text)', 2: 'var(--text-2)', muted: 'var(--text-muted)' }
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+          },
+          borderRadius: {
+            'edu-xl': '22px'
+          },
+          boxShadow: {
+            soft: '0 2px 8px -2px rgb(15 23 42 / 0.06), 0 1px 3px -1px rgb(15 23 42 / 0.04)',
+            hero: '0 24px 48px -12px var(--primary-glow), 0 4px 16px -4px rgb(15 23 42 / 0.06)'
+          },
+          backgroundImage: {
+            tri: 'linear-gradient(90deg, var(--primary), #0ea5e9, #10b981)',
+            brand: 'linear-gradient(135deg, var(--primary), var(--primary-dark))'
+          },
+          height: { dvh: '100dvh' }
+        }
+      }
+    };
+  </script>
+
+  <style type="text/tailwindcss">
+    @layer base {
+      :root, html.theme-educore {
+        --primary-rgb: 3 105 161;
+        --primary-dark-rgb: 12 74 110;
+        --primary: #0369a1;
+        --primary-dark: #0c4a6e;
+        --primary-glow: rgb(3 105 161 / .12);
+        --bg-page: #f8fafc;
+        --bg-card: rgba(255, 255, 255, .96);
+        --border-color: rgb(226 232 240 / .95);
+        --text: #0f172a;
+        --text-2: #334155;
+        --text-muted: #64748b;
+        color-scheme: light;
+      }
+
+      html[data-theme="dark"] {
+        --primary-rgb: 56 189 248;
+        --primary-dark-rgb: 2 132 199;
+        --primary: #38bdf8;
+        --primary-dark: #0284c7;
+        --primary-glow: rgb(56 189 248 / .16);
+        --bg-page: #090d16;
+        --bg-card: rgba(15, 23, 42, .92);
+        --border-color: rgb(51 65 85 / .65);
+        --text: #f8fafc;
+        --text-2: #cbd5e1;
+        --text-muted: #94a3b8;
+        color-scheme: dark;
+      }
+
+      body {
+        @apply bg-surface font-sans text-ink antialiased;
+      }
     }
-    
-    ::-webkit-scrollbar {
-      width: 8px;
-    }
-    
-    ::-webkit-scrollbar-track {
-      background: #f1f1f1;
-    }
-    
-    ::-webkit-scrollbar-thumb {
-      background: #c1c1c1;
-      border-radius: 4px;
-    }
-    
-    ::-webkit-scrollbar-thumb:hover {
-      background: #a8a8a8;
-    }
-    
-    html, body {
-      height: 100%;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, 'Google Sans', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-      background-color: #f5f5f5;
-    }
-    
-    .loading-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(135deg, #3f51b5 0%, #1a237e 100%);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      z-index: 9999;
-      transition: opacity 0.5s ease-out;
-    }
-    
-    .logo-container {
-      margin-bottom: 2rem;
-      text-align: center;
-      animation: fadeIn 1s ease;
-    }
-    
-    .logo-container img {
-      width: 80px;
-      height: 80px;
-      border-radius: 16px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-    
-    .logo-container h1 {
-      color: white;
-      font-size: 1.8rem;
-      margin-top: 1rem;
-      font-weight: 500;
-      letter-spacing: 0.5px;
-    }
-    
-    .logo-container p {
-      color: rgba(255, 255, 255, 0.8);
-      margin-top: 0.5rem;
-      font-size: 1rem;
-    }
-    
-    .spinner {
-      width: 50px;
-      height: 50px;
-      border: 5px solid rgba(255, 255, 255, 0.3);
-      border-radius: 50%;
-      border-top-color: #fff;
-      animation: spin 1s ease-in-out infinite;
-    }
-    
-    .progress-container {
-      width: 240px;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 2px;
-      margin-top: 1rem;
-      overflow: hidden;
-    }
-    
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: #fff;
-      border-radius: 2px;
-      transition: width 0.3s ease;
-    }
-    
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    
-    .loading-text {
-      color: white;
-      margin-top: 1rem;
-      font-size: 1rem;
-    }
-    
-    .iframe-container {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      display: none;
-    }
-    
-    iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
-    
-    .error-message {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-color: #f5f5f5;
-      justify-content: center;
-      align-items: center;
-      flex-direction: column;
-      text-align: center;
-      padding: 2rem;
-      z-index: 10000;
-    }
-    
-    .error-icon {
-      font-size: 3rem;
-      color: #d32f2f;
-      margin-bottom: 1rem;
-    }
-    
-    .error-message h2 {
-      color: #d32f2f;
-      margin-bottom: 1rem;
-      font-size: 1.5rem;
-    }
-    
-    .error-message p {
-      margin-bottom: 1.5rem;
-      color: #424242;
-      max-width: 500px;
-      line-height: 1.5;
-    }
-      
-    .connection-status {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      padding: 8px 12px;
-      border-radius: 20px;
-      font-size: 0.875rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      z-index: 1000;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-      display: none;
-    }
-    
-    .online {
-      background: #4caf50;
-      color: white;
-    }
-    
-    .offline {
-      background: #f44336;
-      color: white;
+
+    @layer components {
+      .educore-card-hero {
+        @apply relative overflow-hidden rounded-edu-xl border border-line bg-card shadow-hero backdrop-blur-xl transition-all duration-200;
+      }
+      .educore-card-hero::after {
+        content: "";
+        @apply absolute inset-x-0 top-0 h-1 bg-tri pointer-events-none;
+      }
+      .page-loader {
+        @apply fixed inset-0 z-[12000] grid place-items-center p-5 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md transition-all duration-500;
+      }
+      .page-loader.is-hidden {
+        @apply opacity-0 invisible scale-[1.01] pointer-events-none;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="loading-overlay" id="loadingOverlay">
-    <div class="logo-container">
-      <span class="material-icons-outlined" style="font-size: 3rem; color: white;">school</span>
-      <h1>e-Rapor Merdeka</h1>
-      <p>Sistem Rapor Digital untuk Pemantauan Akademik</p>
+  <!-- 1. PAGE START LOADER (DB EduCore) -->
+  <div id="pageLoader" class="page-loader" role="status" aria-live="polite" aria-hidden="false">
+    <div class="educore-card-hero w-full max-w-[330px] p-6 text-center space-y-4">
+      <div class="inline-flex items-center gap-1.5 rounded-full border border-line bg-slate-50/90 dark:bg-slate-800/80 px-3 py-1 font-mono text-[10px] font-semibold text-ink-2">
+        <span class="h-2 w-2 rounded-full bg-success"></span>
+        <span class="truncate">SMA PGRI TAKOKAK &bull; NPSN <span class="tabular-nums">20252048</span></span>
+      </div>
+
+      <div class="relative mx-auto h-16 w-16 grid place-items-center">
+        <div class="absolute inset-0 rounded-2xl border-2 border-primary/20 border-t-primary animate-spin"></div>
+        <div class="h-12 w-12 rounded-xl bg-brand text-white grid place-items-center shadow-soft">
+          <svg class="h-6 w-6" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M10 25 32 13l22 12-22 12L10 25Z" fill="currentColor" opacity=".96" />
+            <path d="M18 34v12c8 6 20 6 28 0V34l-14 8-14-8Z" fill="currentColor" opacity=".76" />
+            <path d="M53 27v14" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <h1 class="font-display font-bold text-sm text-ink">Memuat eRapor Sekolah</h1>
+        <p class="text-xs text-ink-muted min-h-[2rem] flex items-center justify-center" id="pageLoaderSub">
+          Menyiapkan layanan digital untuk Anda...
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2.5 pt-1">
+        <div class="flex-1 h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden" aria-hidden="true">
+          <div class="h-full bg-tri rounded-full transition-all duration-200" id="pageLoaderBar" style="width: 7%"></div>
+        </div>
+        <span class="font-mono text-[11px] font-bold text-ink-2 tabular-nums w-8 text-right" id="pageLoaderPercent" aria-hidden="true">7%</span>
+      </div>
+
+      <div class="pt-3 border-t border-line flex items-center justify-center gap-1.5 font-mono text-[10px] font-semibold text-ink-muted">
+        <span>DB EduCore</span>
+      </div>
     </div>
-    <div class="spinner"></div>
-    <div class="progress-container">
-      <div class="progress-bar" id="progressBar"></div>
-    </div>
-    <p class="loading-text">Memuat sistem e-Rapor...</p>
-  </div>
-  
-  <div class="error-message" id="errorMessage">
-    <span class="material-icons-outlined error-icon">error_outline</span>
-    <h2>Gagal Memuat Konten</h2>
-    <p>Terjadi kendala saat memuat e-Rapor. Pastikan Anda terhubung ke internet dan coba lagi. Jika masalah berlanjut, silakan hubungi administrator.</p>
-    <button class="retry-button" id="retryButton">
-      <span class="material-icons-outlined">refresh</span>
-      Coba Lagi
-    </button>
-  </div>
-  
-  <div class="connection-status" id="connectionStatus">
-    <span class="material-icons-outlined" id="connectionIcon">wifi_off</span>
-    <span id="connectionText">Tidak terhubung</span>
-  </div>
-  
-  <div class="iframe-container" id="iframeContainer">
-    <iframe 
-      src="https://script.google.com/macros/s/AKfycbyod9mByTuqWKfgWNtNAXGDcfvagNYrgnDgtQ1p1As4RkRC_ndRRktKnHN2GgViWFjnjQ/exec"
-      style="border:none;" 
-      allow="autoplay; camera; encrypted-media; geolocation; microphone; midi; payment; usb; accelerometer; gyroscope; magnetometer; screen-wake-lock; clipboard-read; clipboard-write; web-share; fullscreen"
-      id="contentFrame"
-      onload="hideLoading()">
-    </iframe>
   </div>
 
+  <!-- 2. FULLSCREEN IFRAME WEB APP GAS (.exec) -->
+  <iframe
+    id="appFrame"
+    class="fixed inset-0 w-full h-dvh border-0 block bg-surface"
+    title="eRapor - SMA PGRI Takokak"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allow="fullscreen; clipboard-write; camera; geolocation"
+  ></iframe>
+
   <script>
-    // Variabel global
-    let progressInterval;
-    let isOnline = navigator.onLine;
-    
-    // Fungsi untuk menyembunyikan loading overlay
-    function hideLoading() {
-      clearInterval(progressInterval);
-      document.getElementById('progressBar').style.width = '100%';
-      
-      setTimeout(() => {
-        const loadingOverlay = document.getElementById('loadingOverlay');
-        loadingOverlay.style.opacity = '0';
-        
-        setTimeout(() => {
-          loadingOverlay.style.display = 'none';
-          document.getElementById('iframeContainer').style.display = 'block';
-          updateConnectionStatus();
-        }, 500);
-      }, 300);
-    }
-    
-    // Fungsi untuk menangani error
-    function showError() {
-      clearInterval(progressInterval);
-      document.getElementById('loadingOverlay').style.display = 'none';
-      document.getElementById('errorMessage').style.display = 'flex';
-    }
-    
-    // Fungsi untuk mensimulasikan progress loading
-    function simulateProgress() {
-      const progressBar = document.getElementById('progressBar');
-      let width = 0;
-      
-      progressInterval = setInterval(() => {
-        if (width >= 90) {
-          clearInterval(progressInterval);
-        } else {
-          width += Math.random() * 5;
-          progressBar.style.width = width + '%';
-        }
-      }, 300);
-    }
-    
-    // Fungsi untuk memeriksa status koneksi
-    function checkConnection() {
-      isOnline = navigator.onLine;
-      updateConnectionStatus();
-      
-      if (isOnline && document.getElementById('errorMessage').style.display === 'flex') {
-        document.getElementById('retryButton').click();
+    (() => {
+      'use strict';
+
+      const pageLoader = document.getElementById('pageLoader');
+      const pageLoaderSub = document.getElementById('pageLoaderSub');
+      const pageLoaderBar = document.getElementById('pageLoaderBar');
+      const pageLoaderPercent = document.getElementById('pageLoaderPercent');
+      const appFrame = document.getElementById('appFrame');
+      const execMeta = document.querySelector('meta[name="exec-url"]');
+
+      const WATCHDOG_TIMEOUT_MS = 8000;
+      const MIN_LOADER_MS = 520;
+      const startedAt = performance.now();
+
+      let progress = 7;
+      let finished = false;
+      let stageTimers = [];
+      let closeTimers = [];
+      let watchdogTimer = null;
+
+      function setProgress(value, message) {
+        progress = Math.max(progress, Math.min(100, Number(value) || 0));
+        if (pageLoaderBar) pageLoaderBar.style.width = `${progress}%`;
+        if (pageLoaderPercent) pageLoaderPercent.textContent = `${Math.round(progress)}%`;
+        if (message && pageLoaderSub) pageLoaderSub.textContent = message;
       }
-    }
-    
-    // Fungsi untuk memperbarui tampilan status koneksi
-    function updateConnectionStatus() {
-      const statusElement = document.getElementById('connectionStatus');
-      const iconElement = document.getElementById('connectionIcon');
-      const textElement = document.getElementById('connectionText');
-      
-      if (isOnline) {
-        statusElement.className = 'connection-status online';
-        iconElement.textContent = 'wifi';
-        textElement.textContent = 'Terhubung';
-        
-        // Sembunyikan status online setelah 3 detik
-        setTimeout(() => {
-          if (isOnline) {
-            statusElement.style.display = 'none';
+
+      function startLoader() {
+        setProgress(7, 'Menyiapkan layanan digital untuk Anda...');
+        stageTimers.push(setTimeout(() => {
+          if (!finished) setProgress(28, 'Memuat komponen DB EduCore...');
+        }, 140));
+        stageTimers.push(setTimeout(() => {
+          if (!finished) setProgress(56, 'Menghubungkan ke basis data terpadu...');
+        }, 340));
+        stageTimers.push(setTimeout(() => {
+          if (!finished) setProgress(82, 'Menyiapkan halaman portal & akademik...');
+        }, 560));
+      }
+
+      function hideLoader() {
+        if (finished || !pageLoader || pageLoader.hidden) return;
+        finished = true;
+        stageTimers.forEach((id) => clearTimeout(id));
+        clearTimeout(watchdogTimer);
+
+        const elapsed = performance.now() - startedAt;
+        const delay = Math.max(0, MIN_LOADER_MS - elapsed);
+
+        closeTimers.push(setTimeout(() => {
+          setProgress(100, 'Portal Resmi siap diakses.');
+          closeTimers.push(setTimeout(() => {
+            pageLoader.classList.add('is-hidden');
+            pageLoader.setAttribute('aria-hidden', 'true');
+            closeTimers.push(setTimeout(() => {
+              pageLoader.setAttribute('hidden', '');
+            }, 520));
+          }, 180));
+        }, delay));
+      }
+
+      function resolveExecUrl() {
+        const raw = (execMeta && execMeta.content || '').trim();
+        try {
+          const target = new URL(raw);
+          if (target.protocol !== 'https:' || !/(^|\.)script\.google\.com$/i.test(target.hostname)) {
+            return '';
           }
-        }, 3000);
-      } else {
-        statusElement.className = 'connection-status offline';
-        statusElement.style.display = 'flex';
-        iconElement.textContent = 'wifi_off';
-        textElement.textContent = 'Tidak terhubung';
+          // Teruskan parameter query dari URL GitHub Pages ke endpoint /exec
+          const incoming = new URLSearchParams(window.location.search);
+          incoming.forEach((value, key) => {
+            if (!target.searchParams.has(key)) target.searchParams.set(key, value);
+          });
+          return target.href;
+        } catch (_) {
+          return '';
+        }
       }
-    }
-        
-    // Deteksi jika iframe gagal dimuat
-    document.getElementById('contentFrame').addEventListener('error', showError);
-    
-    // Event listener untuk perubahan koneksi
-    window.addEventListener('online', checkConnection);
-    window.addEventListener('offline', checkConnection);
-    
-    // Inisialisasi saat halaman dimuat
-    window.addEventListener('load', function() {
-      simulateProgress();
-      checkConnection();
-      
-      // Sembunyikan loading setelah 15 detik (fallback)
-      setTimeout(hideLoading, 15000);
-    });
+
+      startLoader();
+
+      const targetUrl = resolveExecUrl();
+      if (!targetUrl) {
+        setProgress(100, 'URL Web App (.exec) tidak valid.');
+        return;
+      }
+
+      appFrame.addEventListener('load', hideLoader, { once: true });
+      watchdogTimer = setTimeout(hideLoader, WATCHDOG_TIMEOUT_MS);
+      appFrame.src = targetUrl;
+    })();
   </script>
 </body>
 </html>
-
-
-
-
-
-
